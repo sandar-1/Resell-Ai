@@ -78,8 +78,8 @@ export default function SellPage() {
             Listed from your personal account — not a storefront.
           </p>
         </div>
-        <label className="block text-sm font-medium">
-          Photos
+        <div>
+          <p className="text-sm font-medium">Photos</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {photos.map((src) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -102,12 +102,15 @@ export default function SellPage() {
             <button
               type="button"
               className="grid size-20 place-items-center rounded-xl bg-muted text-xs"
-              onClick={() => addPhoto()}
+              onClick={(e) => {
+                e.preventDefault();
+                addPhoto();
+              }}
             >
               Sample
             </button>
           </div>
-        </label>
+        </div>
         <label className="block text-sm font-medium">
           Product name
           <Input
@@ -190,8 +193,12 @@ export default function SellPage() {
             />
           </label>
         </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button className="h-12 w-full rounded-full text-base" onClick={publish}>
+        {error && (
+          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <Button type="button" className="h-12 w-full rounded-full text-base" onClick={publish}>
           Publish listing
         </Button>
       </div>

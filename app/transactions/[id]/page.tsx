@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { formatMMK, transactionLabel } from "@/lib/format";
 import type { TransactionStatus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { ActionLink } from "@/components/ui/action-link";
 
 const FLOW: TransactionStatus[] = [
   "pending",
@@ -118,13 +119,13 @@ export default function TransactionPage() {
         ) : null}
         {!order.deliveryProviderId &&
           ["pending", "reserved", "confirmed"].includes(order.status) && (
-            <Button
+            <ActionLink
+              href={`/delivery/${order.id}`}
               variant="outline"
               className="h-10 rounded-full px-4"
-              render={<Link href={`/delivery/${order.id}`} />}
             >
               Select delivery
-            </Button>
+            </ActionLink>
           )}
         {order.status === "delivered" && (
           <Button
@@ -161,13 +162,13 @@ export default function TransactionPage() {
           </Button>
         )}
         {order.status !== "disputed" && order.status !== "completed" && (
-          <Button
+          <ActionLink
+            href={`/report?dispute=${order.id}`}
             variant="ghost"
             className="h-10 rounded-full px-4 text-destructive"
-            render={<Link href={`/report?dispute=${order.id}`} />}
           >
             Open dispute
-          </Button>
+          </ActionLink>
         )}
       </div>
     </div>

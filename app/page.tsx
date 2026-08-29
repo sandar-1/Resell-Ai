@@ -17,6 +17,7 @@ import { CATEGORIES, formatMMK, locationLabel } from "@/lib/format";
 import { ProductCard } from "@/components/product/product-card";
 import { VerifiedBadge } from "@/components/trust/badges";
 import { Button } from "@/components/ui/button";
+import { ActionLink } from "@/components/ui/action-link";
 
 export default function HomePage() {
   const router = useRouter();
@@ -255,16 +256,16 @@ export default function HomePage() {
           <li>Report scams, fake listings, or harassment in two taps.</li>
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button render={<Link href="/verify" />} className="h-10 rounded-full px-4">
+          <ActionLink href="/verify" className="h-10 rounded-full px-4">
             See verification
-          </Button>
-          <Button
+          </ActionLink>
+          <ActionLink
+            href="/report"
             variant="outline"
-            render={<Link href="/report" />}
             className="h-10 rounded-full border-white/30 bg-transparent px-4 text-white hover:bg-white/10"
           >
             Report a problem
-          </Button>
+          </ActionLink>
         </div>
       </section>
     </div>

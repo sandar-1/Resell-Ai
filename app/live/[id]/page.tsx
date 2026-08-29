@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Flag } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -9,6 +9,7 @@ import { formatMMK } from "@/lib/format";
 import { VerifiedBadge } from "@/components/trust/badges";
 import { SafetyNote } from "@/components/trust/safety-note";
 import { Button } from "@/components/ui/button";
+import { ActionLink } from "@/components/ui/action-link";
 import { Input } from "@/components/ui/input";
 
 const POOL = [
@@ -22,9 +23,7 @@ const POOL = [
 
 export default function LiveRoomPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const { state, userById, productById, toggleFollow, startPurchase } =
-    useStore();
+  const { state, userById, productById, toggleFollow } = useStore();
   const session = state.liveSessions.find((s) => s.id === id);
   const [comments, setComments] = useState(
     POOL.slice(0, 3).map((text, i) => ({ id: `c${i}`, text })),
@@ -56,12 +55,6 @@ export default function LiveRoomPage() {
     if (!draft.trim()) return;
     setComments((c) => [...c, { id: Math.random().toString(36).slice(2), text: draft.trim() }]);
     setDraft("");
-  }
-
-  function buy(mode: "buy" | "reserve") {
-    if (!product) return;
-    const tx = startPurchase(product.id, mode);
-    router.push(`/delivery/${tx.id}`);
   }
 
   return (
@@ -135,16 +128,19 @@ export default function LiveRoomPage() {
               </div>
             </Link>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <Button className="h-10 rounded-full" onClick={() => buy("buy")}>
+              <ActionLink
+                href={`/buy/start?product=${product.id}&mode=buy`}
+                className="h-10 rounded-full"
+              >
                 Buy
-              </Button>
-              <Button
+              </ActionLink>
+              <ActionLink
+                href={`/buy/start?product=${product.id}&mode=reserve`}
                 variant="secondary"
                 className="h-10 rounded-full"
-                onClick={() => buy("reserve")}
               >
                 Reserve
-              </Button>
+              </ActionLink>
             </div>
           </div>
         )}
@@ -160,14 +156,14 @@ export default function LiveRoomPage() {
             Send
           </Button>
         </div>
-        <Button
+        <ActionLink
+          href={`/report?user=${session.sellerId}`}
           variant="ghost"
           className="text-destructive"
-          render={<Link href={`/report?user=${session.sellerId}`} />}
         >
           <Flag className="size-4" />
           Report live
-        </Button>
+        </ActionLink>
       </aside>
     </div>
   );

@@ -9,6 +9,7 @@ import { formatMMK } from "@/lib/format";
 import { VerifiedBadge } from "@/components/trust/badges";
 import { SafetyNote } from "@/components/trust/safety-note";
 import { Button } from "@/components/ui/button";
+import { ActionLink } from "@/components/ui/action-link";
 import { Input } from "@/components/ui/input";
 
 const QUICK = [
@@ -76,15 +77,15 @@ export default function ConversationPage() {
           </Link>
         )}
         <div className="ml-auto flex gap-2">
-          <Button
+          <ActionLink
+            href={`/report?user=${otherId}&listing=${product?.id ?? ""}`}
             variant="ghost"
             size="sm"
             className="text-destructive"
-            render={<Link href={`/report?user=${otherId}&listing=${product?.id}`} />}
           >
             <Flag className="size-4" />
             Report
-          </Button>
+          </ActionLink>
           <Button variant="outline" size="sm" onClick={block}>
             Block
           </Button>

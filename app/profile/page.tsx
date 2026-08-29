@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import { accountAge, locationLabel, transactionLabel } from "@/lib/format";
 import { VerifiedBadge } from "@/components/trust/badges";
 import { ProductCard } from "@/components/product/product-card";
-import { Button } from "@/components/ui/button";
+import { ActionLink } from "@/components/ui/action-link";
 
 export default function ProfileHubPage() {
   const { currentUser, state, userById } = useStore();
@@ -35,9 +35,9 @@ export default function ProfileHubPage() {
             <VerifiedBadge status={currentUser.verificationStatus} />
           </div>
         </div>
-        <Button className="h-10 rounded-full px-4" render={<Link href="/verify" />}>
+        <ActionLink href="/verify" className="h-10 rounded-full px-4">
           Verification
-        </Button>
+        </ActionLink>
       </header>
       <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed ring-1 ring-border">
         You can buy and sell from one account. This is your home for both roles.

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Flag, MapPin, MessageCircle, ShieldCheck, Star, Truck } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -13,20 +13,13 @@ import {
 } from "@/lib/format";
 import { VerifiedBadge } from "@/components/trust/badges";
 import { SafetyNote } from "@/components/trust/safety-note";
-import { Button } from "@/components/ui/button";
+import { ActionLink } from "@/components/ui/action-link";
 
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const {
-    productById,
-    userById,
-    ensureConversation,
-    startPurchase,
-  } = useStore();
+  const { productById, userById } = useStore();
   const product = productById(id);
   const [photo, setPhoto] = useState(0);
-  const [notice, setNotice] = useState("");
   const seller = product ? userById(product.sellerId) : undefined;
 
   if (!product || !seller) {
@@ -40,23 +33,7 @@ export default function ProductPage() {
     );
   }
 
-  const listing = product;
   const person = seller;
-
-  function chat() {
-    const c = ensureConversation(listing.id);
-    router.push(`/messages/${c.id}`);
-  }
-
-  function buy(mode: "buy" | "reserve") {
-    const tx = startPurchase(listing.id, mode);
-    setNotice(
-      mode === "reserve"
-        ? "Reserved. Choose how you want it delivered."
-        : "Buy request created. Choose delivery next.",
-    );
-    router.push(`/delivery/${tx.id}`);
-  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
@@ -145,26 +122,28 @@ export default function ProductPage() {
             guarantee.
           </p>
         </div>
-        <div className="space-y-2 rounded-3xl bg-white p-5 ring-1 ring-border">
-          {notice && <p className="text-sm text-primary">{notice}</p>}
-          <Button className="h-11 w-full rounded-full" onClick={() => buy("buy")}>
+        <div className="sticky bottom-20 z-30 space-y-2 rounded-3xl bg-white p-5 ring-1 ring-border lg:bottom-4">
+          <ActionLink
+            href={`/buy/start?product=${product.id}&mode=buy`}
+            className="h-11 w-full rounded-full"
+          >
             Buy
-          </Button>
-          <Button
+          </ActionLink>
+          <ActionLink
+            href={`/buy/start?product=${product.id}&mode=reserve`}
             variant="secondary"
             className="h-11 w-full rounded-full"
-            onClick={() => buy("reserve")}
           >
             Reserve
-          </Button>
-          <Button
+          </ActionLink>
+          <ActionLink
+            href={`/messages/start?product=${product.id}`}
             variant="outline"
             className="h-11 w-full rounded-full"
-            onClick={chat}
           >
             <MessageCircle className="size-4" />
             Chat with {person.name}
-          </Button>
+          </ActionLink>
           <div className="flex items-start gap-2 pt-2 text-sm text-muted-foreground">
             <Truck className="mt-0.5 size-4" />
             {product.deliveryAvailable
@@ -173,14 +152,14 @@ export default function ProductPage() {
             {product.meetupAvailable ? " · Public meetup OK" : ""}
           </div>
           <SafetyNote />
-          <Button
+          <ActionLink
+            href={`/report?listing=${product.id}`}
             variant="ghost"
             className="w-full text-destructive"
-            render={<Link href={`/report?listing=${product.id}`} />}
           >
             <Flag className="size-4" />
             Report listing
-          </Button>
+          </ActionLink>
         </div>
       </aside>
     </div>
