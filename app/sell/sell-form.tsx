@@ -8,6 +8,7 @@ import {
   CONDITIONS,
   LOCATIONS,
   conditionLabel,
+  formatMMK,
 } from "@/lib/format";
 import type { CategoryId, LocationId, ProductCondition } from "@/lib/types";
 import { NativeButton } from "@/components/ui/native-button";
@@ -23,14 +24,18 @@ const SAMPLE_PHOTOS = [
 export default function SellForm({ initialSample = false }: { initialSample?: boolean }) {
   const router = useRouter();
   const { addListing, currentUser } = useStore();
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [category, setCategory] = useState<CategoryId>("electronics");
+  const [condition, setCondition] = useState<ProductCondition>("good");
+  const [location, setLocation] = useState<LocationId>(currentUser.city);
+  const [township, setTownship] = useState(currentUser.township);
+  const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<string[]>(
     initialSample ? [SAMPLE_PHOTOS[0]] : [],
   );
   const [error, setError] = useState("");
-  const category: CategoryId = "electronics";
-  const condition: ProductCondition = "good";
-  const location: LocationId = currentUser.city;
-  const township = currentUser.township;
+  const previewPrice = Number(price) || 0;
 
   function addSamplePhoto() {
     setPhotos((current) => [
@@ -71,7 +76,7 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
-      <form className="space-y-4" method="get" action="/listings/posted" onSubmit={publish}>
+      <form className="space-y-4" onSubmit={publish}>
         <div>
           <h1 className="text-2xl font-semibold">Sell an item</h1>
           <p className="text-sm text-muted-foreground">
@@ -109,12 +114,6 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
             >
               Sample
             </button>
-            <a
-              href="/sell?sample=1"
-              className="grid size-20 place-items-center rounded-xl bg-primary/10 text-center text-[11px] font-medium text-primary"
-            >
-              Sample photo
-            </a>
           </div>
         </div>
         <label className="block text-sm font-medium">
@@ -122,7 +121,8 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
           <Input
             name="title"
             className="mt-1 h-11"
-            defaultValue=""
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
             placeholder="e.g. iPad 9th gen 64GB"
           />
         </label>
@@ -132,7 +132,8 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
             <select
               name="category"
               className="mt-1 h-11 w-full rounded-xl border px-2 text-sm"
-              defaultValue={category}
+              value={category}
+              onChange={(event) => setCategory(event.target.value as CategoryId)}
             >
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -146,7 +147,10 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
             <select
               name="condition"
               className="mt-1 h-11 w-full rounded-xl border px-2 text-sm"
-              defaultValue={condition}
+              value={condition}
+              onChange={(event) =>
+                setCondition(event.target.value as ProductCondition)
+              }
             >
               {CONDITIONS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -162,7 +166,8 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
             name="price"
             className="mt-1 h-11"
             inputMode="numeric"
-            defaultValue=""
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
             placeholder="150000"
           />
         </label>
@@ -171,7 +176,8 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
           <Textarea
             name="description"
             className="mt-1 min-h-28"
-            defaultValue=""
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
             placeholder="Condition details, what is included, how you prefer to hand it over…"
           />
         </label>
@@ -181,7 +187,8 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
             <select
               name="location"
               className="mt-1 h-11 w-full rounded-xl border px-2 text-sm"
-              defaultValue={location}
+              value={location}
+              onChange={(event) => setLocation(event.target.value as LocationId)}
             >
               {LOCATIONS.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -195,7 +202,8 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
             <Input
               name="township"
               className="mt-1 h-11"
-              defaultValue={township}
+              value={township}
+              onChange={(event) => setTownship(event.target.value)}
             />
           </label>
         </div>
@@ -223,13 +231,15 @@ export default function SellForm({ initialSample = false }: { initialSample?: bo
             )}
           </div>
           <div className="space-y-1 p-4">
-            <h2 className="font-semibold">Listing title</h2>
-            <p className="text-lg font-bold text-primary">— MMK</p>
+            <h2 className="font-semibold">{title || "Listing title"}</h2>
+            <p className="text-lg font-bold text-primary">
+              {previewPrice ? formatMMK(previewPrice) : "— MMK"}
+            </p>
             <p className="text-xs text-muted-foreground">
               {conditionLabel(condition)} · {township || "Township"}
             </p>
             <p className="line-clamp-4 text-sm text-stone-600">
-              Your description will show on the product page.
+              {description || "Your description will show on the product page."}
             </p>
             <p className="pt-2 text-xs">Sold by {currentUser.name}</p>
           </div>

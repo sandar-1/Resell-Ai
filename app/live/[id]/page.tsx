@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Flag } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -23,7 +23,9 @@ const POOL = [
 
 export default function LiveRoomPage() {
   const { id } = useParams<{ id: string }>();
-  const { state, userById, productById, toggleFollow } = useStore();
+  const router = useRouter();
+  const { state, userById, productById, toggleFollow, startPurchase } =
+    useStore();
   const session = state.liveSessions.find((s) => s.id === id);
   const [comments, setComments] = useState(
     POOL.slice(0, 3).map((text, i) => ({ id: `c${i}`, text })),
@@ -128,19 +130,25 @@ export default function LiveRoomPage() {
               </div>
             </Link>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <ActionLink
-                href="/delivery/tx-iphone?mode=buy"
+              <NativeButton
                 className="h-10 rounded-full"
+                onClick={() => {
+                  const transaction = startPurchase(product.id, "buy");
+                  router.push(`/delivery/${transaction.id}`);
+                }}
               >
                 Buy
-              </ActionLink>
-              <ActionLink
-                href="/delivery/tx-iphone?mode=reserve"
+              </NativeButton>
+              <NativeButton
                 variant="secondary"
                 className="h-10 rounded-full"
+                onClick={() => {
+                  const transaction = startPurchase(product.id, "reserve");
+                  router.push(`/delivery/${transaction.id}`);
+                }}
               >
                 Reserve
-              </ActionLink>
+              </NativeButton>
             </div>
           </div>
         )}

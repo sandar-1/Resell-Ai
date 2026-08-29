@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FormEvent, useState } from "react";
 import { Flag, Send } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { formatMMK } from "@/lib/format";
@@ -23,22 +24,45 @@ export default function ConversationView({
   conversationId: string;
   extraMessage?: string;
 }) {
-  const { state, userById, productById, currentUser } = useStore();
+  const {
+    state,
+    userById,
+    productById,
+    currentUser,
+    sendMessage,
+    blockConversation,
+  } = useStore();
+  const [text, setText] = useState("");
+  const [blockedNotice, setBlockedNotice] = useState("");
   const conversation = state.conversations.find((c) => c.id === conversationId);
 
   if (!conversation) {
     return <p>Conversation not found.</p>;
   }
 
-  const product = productById(conversation.productId);
+  const convo = conversation;
+  const product = productById(convo.productId);
   const otherId =
-    conversation.buyerId === currentUser.id
-      ? conversation.sellerId
-      : conversation.buyerId;
+    convo.buyerId === currentUser.id
+      ? convo.sellerId
+      : convo.buyerId;
   const other = userById(otherId);
   const messages = state.messages.filter(
     (m) => m.conversationId === conversationId,
   );
+
+  function onSend(event?: FormEvent, preset?: string) {
+    event?.preventDefault();
+    const body = (preset ?? text).trim();
+    if (!body || convo.blocked) return;
+    sendMessage(convo.id, body);
+    setText("");
+  }
+
+  function block() {
+    blockConversation(convo.id);
+    setBlockedNotice("You blocked this conversation. New messages are disabled.");
+  }
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
@@ -65,6 +89,9 @@ export default function ConversationView({
           <Flag className="size-4" />
           Report
         </ActionLink>
+        <NativeButton variant="outline" size="sm" onClick={block}>
+          Block
+        </NativeButton>
       </div>
       {product && (
         <Link
@@ -84,6 +111,9 @@ export default function ConversationView({
         </Link>
       )}
       <SafetyNote />
+      {blockedNotice && (
+        <p className="text-sm text-destructive">{blockedNotice}</p>
+      )}
       <div className="flex min-h-[320px] flex-col gap-2 rounded-3xl bg-white p-4 ring-1 ring-border">
         {messages.map((m) => {
           const mine = m.senderId === currentUser.id;
@@ -108,26 +138,33 @@ export default function ConversationView({
       </div>
       <div className="flex flex-wrap gap-2">
         {QUICK.map((q) => (
-          <a
+          <button
             key={q}
-            href={`/messages/${conversationId}?msg=${encodeURIComponent(q)}`}
+            type="button"
+            disabled={convo.blocked}
+            onClick={() => onSend(undefined, q)}
             className="rounded-full bg-white px-3 py-1.5 text-xs ring-1 ring-border"
           >
             {q}
-          </a>
+          </button>
         ))}
       </div>
       <form
-        action={`/messages/${conversationId}`}
-        method="get"
+        onSubmit={onSend}
         className="flex gap-2"
       >
         <input
-          name="msg"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          disabled={convo.blocked}
           placeholder="Write a message"
           className="h-11 flex-1 rounded-full border bg-white px-4 text-sm"
         />
-        <NativeButton type="submit" className="h-11 rounded-full px-4">
+        <NativeButton
+          type="submit"
+          disabled={convo.blocked}
+          className="h-11 rounded-full px-4"
+        >
           <Send className="size-4" />
           Send
         </NativeButton>

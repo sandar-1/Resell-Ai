@@ -1,6 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { formatMMK, transactionLabel } from "@/lib/format";
@@ -8,19 +9,35 @@ import { NativeButton } from "@/components/ui/native-button";
 
 export default function DeliveryPage() {
   const { id } = useParams<{ id: string }>();
-  const { state, productById } = useStore();
+  const router = useRouter();
+  const { state, productById, updateTransaction } = useStore();
   const tx = state.transactions.find((t) => t.id === id);
+  const [selected, setSelected] = useState(
+    tx?.deliveryProviderId ?? state.deliveryProviders[0]?.id ?? "",
+  );
 
   if (!tx) {
     return <p>Order not found. Start from a product page.</p>;
   }
 
-  const product = productById(tx.productId);
+  const order = tx;
+  const product = productById(order.productId);
+
+  function confirm(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected) return;
+    updateTransaction(
+      order.id,
+      "confirmed",
+      "Delivery option selected. Waiting for the seller to prepare.",
+      selected,
+    );
+    router.push(`/transactions/${order.id}`);
+  }
 
   return (
     <form
-      action={`/transactions/${tx.id}`}
-      method="get"
+      onSubmit={confirm}
       className="mx-auto max-w-xl space-y-5"
     >
       <div>
@@ -36,7 +53,7 @@ export default function DeliveryPage() {
         </p>
       )}
       <div className="space-y-3">
-        {state.deliveryProviders.map((d, index) => (
+        {state.deliveryProviders.map((d) => (
           <label
             key={d.id}
             className="block cursor-pointer rounded-3xl bg-white p-4 ring-2 ring-border has-[:checked]:ring-primary"
@@ -46,7 +63,8 @@ export default function DeliveryPage() {
                 type="radio"
                 name="delivery"
                 value={d.id}
-                defaultChecked={index === 0 || tx.deliveryProviderId === d.id}
+                checked={selected === d.id}
+                onChange={() => setSelected(d.id)}
                 className="mt-1"
               />
               <div className="flex-1">

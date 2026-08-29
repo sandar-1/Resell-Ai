@@ -34,6 +34,23 @@ export default function TransactionPage() {
   );
   const idx = FLOW.indexOf(order.status);
 
+  function advanceStatus() {
+    const next = FLOW[idx + 1];
+    if (!next) return;
+    const notes: Partial<Record<TransactionStatus, string>> = {
+      confirmed: "Seller confirmed the order.",
+      preparing: "Seller is packing the item.",
+      out_for_delivery: "Handed to the courier.",
+      delivered: "Marked as delivered.",
+      completed: "Buyer confirmed receipt. Order complete.",
+    };
+    updateTransaction(
+      order.id,
+      next,
+      notes[next] ?? `Order moved to ${transactionLabel(next)}.`,
+    );
+  }
+
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <div>
@@ -128,13 +145,13 @@ export default function TransactionPage() {
           </Button>
         )}
         {idx >= 0 && idx < FLOW.length - 1 && order.status !== "delivered" && (
-          <ActionLink
-            href={`/transactions/${order.id}?step=${idx + 1}`}
+          <Button
             variant="secondary"
             className="h-10 rounded-full px-4"
+            onClick={advanceStatus}
           >
             Advance status (demo)
-          </ActionLink>
+          </Button>
         )}
         {order.status !== "cancelled" && order.status !== "completed" && (
           <Button

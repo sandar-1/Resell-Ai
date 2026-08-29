@@ -16,6 +16,7 @@ import { useStore } from "@/lib/store";
 import { CATEGORIES, formatMMK, locationLabel } from "@/lib/format";
 import { ProductCard } from "@/components/product/product-card";
 import { VerifiedBadge } from "@/components/trust/badges";
+import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { ActionLink } from "@/components/ui/action-link";
 
@@ -51,6 +52,13 @@ export default function HomePage() {
     <div className="space-y-12">
       <section className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#0f3d38_0%,#1c6b5a_48%,#c4a35a_140%)] px-6 py-10 text-white sm:px-10 sm:py-14">
         <div className="absolute -right-10 -top-10 size-56 rounded-full bg-white/10 blur-2xl" />
+        <Link
+          href="/"
+          aria-label="ReSell AI home"
+          className="relative mb-5 flex w-fit rounded-2xl bg-white/95 px-3 py-2 text-emerald-950 shadow-sm"
+        >
+          <Logo imageClassName="size-14" />
+        </Link>
         <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium">
           <Sparkles className="size-3.5" />
           Individual to individual · Myanmar

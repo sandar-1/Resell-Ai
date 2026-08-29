@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, Lock, Upload } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { verificationLabel } from "@/lib/format";
+import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -49,6 +51,9 @@ export default function VerifyPage() {
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <div>
+        <Link href="/" aria-label="ReSell AI home" className="mb-4 inline-flex">
+          <Logo imageClassName="size-12" />
+        </Link>
         <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
           Prototype only
         </p>

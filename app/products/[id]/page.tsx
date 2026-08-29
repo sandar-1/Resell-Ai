@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Flag, MapPin, MessageCircle, ShieldCheck, Star, Truck } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -14,10 +14,12 @@ import {
 import { VerifiedBadge } from "@/components/trust/badges";
 import { SafetyNote } from "@/components/trust/safety-note";
 import { ActionLink } from "@/components/ui/action-link";
+import { NativeButton } from "@/components/ui/native-button";
 
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
-  const { productById, userById, state, currentUser } = useStore();
+  const router = useRouter();
+  const { productById, userById, ensureConversation, startPurchase } = useStore();
   const product = productById(id);
   const [photo, setPhoto] = useState(0);
   const seller = product ? userById(product.sellerId) : undefined;
@@ -33,18 +35,18 @@ export default function ProductPage() {
     );
   }
 
+  const listing = product;
   const person = seller;
-  const chatHref = `/messages/with/${product.id}`;
-  const order =
-    state.transactions.find(
-      (t) =>
-        t.productId === product.id &&
-        (t.buyerId === currentUser.id || t.sellerId === currentUser.id) &&
-        t.status !== "cancelled",
-    ) ?? null;
-  const orderHref = order
-    ? `/delivery/${order.id}`
-    : `/delivery/tx-iphone`;
+
+  function openChat() {
+    const conversation = ensureConversation(listing.id);
+    router.push(`/messages/${conversation.id}`);
+  }
+
+  function openOrder(mode: "buy" | "reserve") {
+    const transaction = startPurchase(listing.id, mode);
+    router.push(`/delivery/${transaction.id}`);
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
@@ -134,27 +136,27 @@ export default function ProductPage() {
           </p>
         </div>
         <div className="sticky bottom-20 z-30 space-y-2 rounded-3xl bg-white p-5 ring-1 ring-border lg:bottom-4">
-          <ActionLink
-            href={`${orderHref}?mode=buy`}
+          <NativeButton
             className="h-11 w-full rounded-full"
+            onClick={() => openOrder("buy")}
           >
             Buy
-          </ActionLink>
-          <ActionLink
-            href={`${orderHref}?mode=reserve`}
+          </NativeButton>
+          <NativeButton
             variant="secondary"
             className="h-11 w-full rounded-full"
+            onClick={() => openOrder("reserve")}
           >
             Reserve
-          </ActionLink>
-          <ActionLink
-            href={chatHref}
+          </NativeButton>
+          <NativeButton
             variant="outline"
             className="h-11 w-full rounded-full"
+            onClick={openChat}
           >
             <MessageCircle className="size-4" />
             Chat with {person.name}
-          </ActionLink>
+          </NativeButton>
           <div className="flex items-start gap-2 pt-2 text-sm text-muted-foreground">
             <Truck className="mt-0.5 size-4" />
             {product.deliveryAvailable
