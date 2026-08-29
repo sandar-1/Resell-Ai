@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import {
@@ -11,7 +11,7 @@ import {
   formatMMK,
 } from "@/lib/format";
 import type { CategoryId, LocationId, ProductCondition } from "@/lib/types";
-import { Button } from "@/components/ui/button";
+import { NativeButton } from "@/components/ui/native-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -36,29 +36,28 @@ export default function SellPage() {
 
   const previewPrice = Number(price) || 0;
 
-  const canPublish = useMemo(
-    () => title.trim() && previewPrice > 0 && description.trim(),
-    [title, previewPrice, description],
-  );
-
-  function addPhoto(file?: File) {
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setPhotos((p) => [...p, url]);
-      return;
-    }
-    const next = SAMPLE_PHOTOS[photos.length % SAMPLE_PHOTOS.length];
-    setPhotos((p) => [...p, next]);
+  function addSamplePhoto() {
+    setPhotos((current) => [
+      ...current,
+      SAMPLE_PHOTOS[current.length % SAMPLE_PHOTOS.length],
+    ]);
   }
 
-  function publish() {
-    if (!canPublish) {
+  function addUploadedPhoto(file?: File) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setPhotos((current) => [...current, url]);
+  }
+
+  function publish(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!title.trim() || !Number(price) || !description.trim()) {
       setError("Add a name, price, and description before publishing.");
       return;
     }
     const product = addListing({
       title: title.trim(),
-      price: previewPrice,
+      price: Number(price),
       category,
       condition,
       location,
@@ -71,7 +70,7 @@ export default function SellPage() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
-      <div className="space-y-4">
+      <form className="space-y-4" onSubmit={publish}>
         <div>
           <h1 className="text-2xl font-semibold">Sell an item</h1>
           <p className="text-sm text-muted-foreground">
@@ -96,7 +95,7 @@ export default function SellPage() {
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => addPhoto(e.target.files?.[0])}
+                onChange={(e) => addUploadedPhoto(e.target.files?.[0])}
               />
             </label>
             <button
@@ -104,7 +103,7 @@ export default function SellPage() {
               className="grid size-20 place-items-center rounded-xl bg-muted text-xs"
               onClick={(e) => {
                 e.preventDefault();
-                addPhoto();
+                addSamplePhoto();
               }}
             >
               Sample
@@ -198,10 +197,10 @@ export default function SellPage() {
             {error}
           </p>
         )}
-        <Button type="button" className="h-12 w-full rounded-full text-base" onClick={publish}>
+        <NativeButton type="submit" className="h-12 w-full rounded-full text-base">
           Publish listing
-        </Button>
-      </div>
+        </NativeButton>
+      </form>
       <aside>
         <p className="mb-3 text-sm font-medium text-muted-foreground">Preview</p>
         <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-border">

@@ -274,7 +274,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       blockConversation: (conversationId) =>
         dispatch({ type: "block_conversation", conversationId }),
       startPurchase: (productId, mode) => {
-        const product = productById(productId)!;
+        const product = productById(productId);
+        if (!product) throw new Error("Product not found");
+        const open = state.transactions.find(
+          (t) =>
+            t.productId === productId &&
+            t.buyerId === state.currentUserId &&
+            !["completed", "cancelled"].includes(t.status),
+        );
+        if (open) return open;
         const status: TransactionStatus = mode === "reserve" ? "reserved" : "pending";
         const transaction: Transaction = {
           id: uid("tx"),

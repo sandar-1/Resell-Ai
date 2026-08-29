@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Flag } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { formatMMK } from "@/lib/format";
 import { VerifiedBadge } from "@/components/trust/badges";
 import { SafetyNote } from "@/components/trust/safety-note";
-import { Button } from "@/components/ui/button";
+import { NativeButton } from "@/components/ui/native-button";
 import { ActionLink } from "@/components/ui/action-link";
 import { Input } from "@/components/ui/input";
 
@@ -23,7 +23,8 @@ const POOL = [
 
 export default function LiveRoomPage() {
   const { id } = useParams<{ id: string }>();
-  const { state, userById, productById, toggleFollow } = useStore();
+  const { state, userById, productById, toggleFollow, startPurchase } = useStore();
+  const router = useRouter();
   const session = state.liveSessions.find((s) => s.id === id);
   const [comments, setComments] = useState(
     POOL.slice(0, 3).map((text, i) => ({ id: `c${i}`, text })),
@@ -87,14 +88,14 @@ export default function LiveRoomPage() {
                   trusted={seller.trustedSeller}
                 />
               </div>
-              <Button
+              <NativeButton
                 size="sm"
                 className="ml-2 h-8 rounded-full"
                 variant={following ? "secondary" : "default"}
                 onClick={() => toggleFollow(seller.id)}
               >
                 {following ? "Following" : "Follow"}
-              </Button>
+              </NativeButton>
             </div>
           )}
           <div className="absolute inset-x-0 bottom-0 max-h-48 space-y-1 overflow-hidden p-3 text-sm">
@@ -128,19 +129,25 @@ export default function LiveRoomPage() {
               </div>
             </Link>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <ActionLink
-                href={`/buy/start?product=${product.id}&mode=buy`}
+              <NativeButton
                 className="h-10 rounded-full"
+                onClick={() => {
+                  const tx = startPurchase(product.id, "buy");
+                  router.push(`/delivery/${tx.id}`);
+                }}
               >
                 Buy
-              </ActionLink>
-              <ActionLink
-                href={`/buy/start?product=${product.id}&mode=reserve`}
+              </NativeButton>
+              <NativeButton
                 variant="secondary"
                 className="h-10 rounded-full"
+                onClick={() => {
+                  const tx = startPurchase(product.id, "reserve");
+                  router.push(`/delivery/${tx.id}`);
+                }}
               >
                 Reserve
-              </ActionLink>
+              </NativeButton>
             </div>
           </div>
         )}
@@ -152,9 +159,9 @@ export default function LiveRoomPage() {
             className="h-11 rounded-full"
             onKeyDown={(e) => e.key === "Enter" && send()}
           />
-          <Button className="h-11 rounded-full px-4" onClick={send}>
+          <NativeButton className="h-11 rounded-full px-4" onClick={send}>
             Send
-          </Button>
+          </NativeButton>
         </div>
         <ActionLink
           href={`/report?user=${session.sellerId}`}
