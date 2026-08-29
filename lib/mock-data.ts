@@ -897,6 +897,22 @@ export function createInitialState(): AppState {
     ],
     transactions: [
       {
+        id: "tx-iphone",
+        productId: "p-iphone-13",
+        buyerId: CURRENT_USER_ID,
+        sellerId: "u-aye-chan",
+        status: "reserved",
+        createdAt: "2026-08-28T18:00:00",
+        updatedAt: now,
+        timeline: [
+          {
+            status: "reserved",
+            at: "2026-08-28T18:00:00",
+            note: "You reserved this item. Waiting for the seller to confirm.",
+          },
+        ],
+      },
+      {
         id: "tx-sony",
         productId: "p-sony",
         buyerId: CURRENT_USER_ID,

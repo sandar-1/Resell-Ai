@@ -1,41 +1,28 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useParams } from "next/navigation";
 import { Star } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { formatMMK, transactionLabel } from "@/lib/format";
-import { Button } from "@/components/ui/button";
+import { NativeButton } from "@/components/ui/native-button";
 
 export default function DeliveryPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const { state, updateTransaction, productById } = useStore();
+  const { state, productById } = useStore();
   const tx = state.transactions.find((t) => t.id === id);
-  const [selected, setSelected] = useState(
-    tx?.deliveryProviderId ?? state.deliveryProviders[0]?.id,
-  );
 
   if (!tx) {
     return <p>Order not found. Start from a product page.</p>;
   }
 
-  const order = tx;
-  const product = productById(order.productId);
-
-  function confirm() {
-    if (!selected) return;
-    updateTransaction(
-      order.id,
-      "confirmed",
-      "Delivery option selected. Waiting for the seller to prepare.",
-      selected,
-    );
-    router.push(`/transactions/${order.id}`);
-  }
+  const product = productById(tx.productId);
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
+    <form
+      action={`/transactions/${tx.id}`}
+      method="get"
+      className="mx-auto max-w-xl space-y-5"
+    >
       <div>
         <h1 className="text-2xl font-semibold">Choose delivery</h1>
         <p className="text-sm text-muted-foreground">
@@ -45,23 +32,21 @@ export default function DeliveryPage() {
       {product && (
         <p className="rounded-2xl bg-white p-4 text-sm ring-1 ring-border">
           {product.title} · {formatMMK(product.price)} · currently{" "}
-          {transactionLabel(order.status)}
+          {transactionLabel(tx.status)}
         </p>
       )}
       <div className="space-y-3">
-        {state.deliveryProviders.map((d) => (
+        {state.deliveryProviders.map((d, index) => (
           <label
             key={d.id}
-            className={`block cursor-pointer rounded-3xl bg-white p-4 ring-2 ${
-              selected === d.id ? "ring-primary" : "ring-border"
-            }`}
+            className="block cursor-pointer rounded-3xl bg-white p-4 ring-2 ring-border has-[:checked]:ring-primary"
           >
             <div className="flex items-start gap-3">
               <input
                 type="radio"
                 name="delivery"
-                checked={selected === d.id}
-                onChange={() => setSelected(d.id)}
+                value={d.id}
+                defaultChecked={index === 0 || tx.deliveryProviderId === d.id}
                 className="mt-1"
               />
               <div className="flex-1">
@@ -82,9 +67,9 @@ export default function DeliveryPage() {
           </label>
         ))}
       </div>
-      <Button className="h-12 w-full rounded-full" onClick={confirm}>
+      <NativeButton type="submit" className="h-12 w-full rounded-full">
         Continue to tracking
-      </Button>
-    </div>
+      </NativeButton>
+    </form>
   );
 }
